@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스피드 드로잉</title>
+<meta name="theme-color" content="#f2f5fa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%8F%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+  <!-- 1. 로비 -->
+  <section id="screen-lobby" class="screen active">
+    <h1 class="title">90초 안에<br>그려라!</h1>
+    <p class="lead">같은 주제를 받은 사람들과 동시에 그리고, 이름 없이 서로의 그림에 점수를 매겨요.</p>
+    <div class="card">
+      <label for="nickname">닉네임</label>
+      <input id="nickname" maxlength="12" placeholder="예: 낙서왕" autocomplete="off">
+      <button id="btn-join" class="btn primary big">매칭 시작</button>
+    </div>
+    <ol class="rules">
+      <li>2명 이상 모이면 30초 뒤에 시작해요. 그 사이 더 들어올 수 있어요.</li>
+      <li>주제는 150개 중 하나가 무작위로 정해져요.</li>
+      <li>1분 30초 동안 그리고 제출해요.</li>
+      <li>그림이 한 장씩 공개돼요. 누가 그렸는지는 마지막까지 비밀이에요.</li>
+      <li>1~5점으로 투표하면 라운드 순위가 나와요.</li>
+    </ol>
+  </section>
+
+  <!-- 2. 대기실 -->
+  <section id="screen-wait" class="screen">
+    <h2 id="wait-title" class="title small">상대를 찾는 중…</h2>
+    <div class="countdown" id="wait-count" aria-live="polite">–</div>
+    <p id="wait-sub" class="lead"></p>
+    <ul id="wait-players" class="chips"></ul>
+    <button id="btn-leave" class="btn">나가기</button>
+  </section>
+
+  <!-- 3. 그리기 -->
+  <section id="screen-draw" class="screen">
+    <div class="draw-head">
+      <div class="note" aria-label="주제"><span class="note-label">주제</span><strong id="topic">-</strong></div>
+      <div class="timer">
+        <span id="draw-time">1:30</span>
+        <div class="bar"><i id="draw-bar"></i></div>
+      </div>
+    </div>
+    <div class="canvas-wrap"><canvas id="canvas" aria-label="그림판"></canvas></div>
+    <div class="toolbar" id="toolbar">
+      <div class="tools colors" id="colors"></div>
+      <div class="tools sizes" id="sizes">
+        <button class="tool size" data-size="3" aria-label="가는 펜"><i style="--d:4px"></i></button>
+        <button class="tool size active" data-size="7" aria-label="보통 펜"><i style="--d:9px"></i></button>
+        <button class="tool size" data-size="16" aria-label="굵은 펜"><i style="--d:16px"></i></button>
+      </div>
+      <div class="tools actions">
+        <button class="tool wide" id="btn-eraser">지우개</button>
+        <button class="tool wide" id="btn-undo">되돌리기</button>
+        <button class="tool wide" id="btn-clear">모두 지우기</button>
+      </div>
+    </div>
+    <button id="btn-submit" class="btn primary big">제출하기</button>
+    <p id="draw-status" class="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 4. 투표 -->
+  <section id="screen-vote" class="screen">
+    <div class="vote-head">
+      <strong id="vote-index">1 / 1</strong>
+      <span class="muted">주제: <b id="vote-topic"></b></span>
+      <div class="bar"><i id="vote-bar"></i></div>
+    </div>
+    <div class="frame"><img id="vote-img" alt="익명으로 제출된 그림"></div>
+    <div id="vote-mine" class="banner" hidden>이 그림은 내 그림이에요. 내 그림에는 투표할 수 없어요.</div>
+    <div class="stars" id="stars" role="group" aria-label="점수">
+      <button data-score="1">1</button>
+      <button data-score="2">2</button>
+      <button data-score="3">3</button>
+      <button data-score="4">4</button>
+      <button data-score="5">5</button>
+    </div>
+    <p id="vote-status" class="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 5. 결과 -->
+  <section id="screen-result" class="screen">
+    <h2 class="title small">라운드 결과</h2>
+    <p class="lead">주제: <b id="result-topic"></b></p>
+    <ol id="board" class="board"></ol>
+    <button id="btn-again" class="btn primary big">다시 하기</button>
+  </section>
+
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lightbox" hidden><img alt="확대한 그림"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
